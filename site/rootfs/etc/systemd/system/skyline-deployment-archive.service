@@ -1,0 +1,31 @@
+[Unit]
+Description=Archive sanitized Skyline installation events in MariaDB
+After=ironic-events.service mariadb.service
+Wants=ironic-events.service mariadb.service
+
+[Service]
+Type=simple
+User=skyline-power
+Group=os-web-baremetal
+UMask=0027
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/skyline-power/site_deployment_history.py
+Restart=always
+RestartSec=4
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline -/etc/ironic-redfish-sync -/opt -/var/log
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+MemoryMax=128M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

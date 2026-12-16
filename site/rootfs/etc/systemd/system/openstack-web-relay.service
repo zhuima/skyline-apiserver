@@ -1,0 +1,18 @@
+[Unit]
+Description=Skyline scoped administrator relay for standalone Ironic
+After=network.target ironic.service openstack-web-keystone.service
+
+[Service]
+Type=simple
+User=os-web-baremetal
+Group=os-web-baremetal
+ExecStart=/usr/bin/python3 /opt/openstack-web-preview/relay.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

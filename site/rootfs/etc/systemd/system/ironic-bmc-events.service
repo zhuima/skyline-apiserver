@@ -1,0 +1,30 @@
+[Unit]
+Description=Read approved Redfish events and current IPMI and Redfish health for Skyline
+After=network-online.target
+ConditionPathExists=/etc/ironic-redfish-sync/targets.json
+
+[Service]
+Type=oneshot
+User=root
+Group=os-web-baremetal
+RuntimeDirectory=ironic-bmc-events
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+WorkingDirectory=/usr/local/lib/ironic-events
+UMask=0027
+ExecStart=/opt/stack/bifrost/bin/python -IB /usr/local/lib/ironic-events/bmc_events.py
+TimeoutStartSec=190
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=198.51.100.14/32 198.51.100.13/32 198.51.100.12/32
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes

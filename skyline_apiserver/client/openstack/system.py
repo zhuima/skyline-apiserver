@@ -126,16 +126,27 @@ def get_endpoints(region: str, original_ip: Optional[str] = None) -> Dict[str, A
 
         path = PurePath("/").joinpath(CONF.openstack.nginx_prefix, region.lower(), service)
         endpoints[service] = str(path)
-    nc = utils.neutron_client(session=system_session, region=region)
-    neutron_extentions = nc.list_extensions()
-    ext_list = (
-        neutron_extentions["extensions"]
-        if isinstance(neutron_extentions, dict) and "extensions" in neutron_extentions
-        else []
-    )
-    extentions_set = {i["alias"] for i in ext_list}
+    # A missing networking service must not prevent bare metal console login.
+    if "neutron" not in endpoints:
+        return endpoints
+    try:
+        # Keep the caller's original IP and the configured TLS policy.
+        network_url = utils.get_endpoint(region=region, service="network", session=system_session)
+        url = network_url.rstrip("/")
+        if not url.endswith("/v2.0"):
+            url += "/v2.0"
+        response = system_session.get(f"{url}/extensions", timeout=(1, 3), connect_retries=0)
+        extensions = response.json()["extensions"]
+        if not isinstance(extensions, list):
+            raise ValueError("Invalid Neutron extension catalog")
+        aliases = {item["alias"] for item in extensions}
+    except Exception as exc:
+        # Never log response bodies, endpoint URLs, or authentication values.
+        LOG.warning(f"Network catalog unavailable ({type(exc).__name__})")
+        endpoints.pop("neutron", None)
+        return endpoints
     for alias, mapping_name in CONF.openstack.extension_mapping.items():
-        if alias in extentions_set:
+        if alias in aliases:
             endpoints[mapping_name] = endpoints["neutron"]
         else:
             LOG.info(f"The {alias} resource could not be found.")

@@ -1,0 +1,31 @@
+[Unit]
+Description=Skyline start and reboot SSH availability observer
+After=network.target ironic-events.service mariadb.service skyline-power-archive.service
+Wants=ironic-events.service mariadb.service skyline-power-archive.service
+
+[Service]
+User=skyline-watch
+Group=os-web-baremetal
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/skyline-power/boot_watch.py
+Restart=on-failure
+RestartSec=4
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline -/etc/ironic-redfish-sync -/opt -/var/log -/etc/ssh
+IPAddressDeny=any
+IPAddressAllow=192.0.2.12 192.0.2.13 192.0.2.14
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+UMask=0077
+MemoryMax=128M
+TasksMax=20
+
+[Install]
+WantedBy=multi-user.target

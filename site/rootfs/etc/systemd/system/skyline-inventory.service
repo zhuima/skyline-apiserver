@@ -1,0 +1,27 @@
+[Unit]
+Description=Skyline hardware details for an approved Redfish inspection
+After=network-online.target ironic.service
+ConditionPathExists=/etc/ironic-redfish-sync/targets.json
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+RuntimeDirectory=skyline-inventory
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+ExecStart=/opt/stack/bifrost/bin/python -IB /usr/local/lib/skyline-inventory/refresh.py examplelab-91004 DEMO00004 11111111-2222-4333-8444-555555555504
+TimeoutStartSec=270
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=read-only
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1 198.51.100.14

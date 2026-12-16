@@ -1,0 +1,33 @@
+[Unit]
+Description=Skyline authenticated BMC console bridge
+After=network.target skyline-apiserver.service openstack-web-relay.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/skyline/bmc
+LoadCredential=91002:/etc/ironic-redfish-sync/credentials/198.51.100.12.json
+LoadCredential=91003:/etc/ironic-redfish-sync/credentials/198.51.100.13.json
+LoadCredential=91004:/etc/ironic-redfish-sync/credentials/198.51.100.14.json
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/skyline/venv/bin/gunicorn --no-control-socket --bind 127.0.0.1:15881 --workers 1 --threads 12 --timeout 45 --limit-request-line 4096 bridge:application
+Restart=on-failure
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1 198.51.100.14 198.51.100.13 198.51.100.12
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=512M
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

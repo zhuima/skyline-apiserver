@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenStack Skyline Console and API proxy
+After=network.target skyline-apiserver.service
+Wants=skyline-apiserver.service
+
+[Service]
+Type=simple
+RuntimeDirectory=skyline-nginx
+ExecStartPre=/usr/sbin/nginx -t -c /etc/skyline/nginx.conf
+ExecStart=/usr/sbin/nginx -c /etc/skyline/nginx.conf -g "daemon off;"
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGQUIT
+KillMode=mixed
+Restart=on-failure
+RestartSec=3s
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

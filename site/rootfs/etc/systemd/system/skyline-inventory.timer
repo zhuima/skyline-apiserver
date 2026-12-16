@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a new approved Skyline inspection, without polling hardware
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+Unit=skyline-inventory.service
+
+[Install]
+WantedBy=timers.target

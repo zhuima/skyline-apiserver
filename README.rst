@@ -2,6 +2,8 @@
 Skyline API Server
 ==================
 
+`Bare metal integration / 裸机管理扩展 <./site/README.md>`__
+
 English \| `简体中文 <./README/README-zh_CN.rst>`__ \| `한국어 <./README/README-ko_KR.rst>`__
 
 Skyline is an OpenStack dashboard optimized by UI and UE, support

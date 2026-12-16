@@ -1,0 +1,17 @@
+[
+  {
+    "name": "examplelab-91002",
+    "bmc": "198.51.100.12",
+    "serial": "DEMO00002"
+  },
+  {
+    "name": "examplelab-91003",
+    "bmc": "198.51.100.13",
+    "serial": "DEMO00003"
+  },
+  {
+    "name": "examplelab-91004",
+    "bmc": "198.51.100.14",
+    "serial": "DEMO00004"
+  }
+]

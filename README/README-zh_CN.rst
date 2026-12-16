@@ -311,3 +311,5 @@ Kolla Ansible 部署
 
 .. |image0| image:: ../doc/source/images/logo/OpenStack_Project_Skyline_horizontal.png
 .. |image1| image:: ../doc/source/images/logo/nine-color-deer-64.png
+
+`裸机管理扩展与离线测试 <../site/README.md>`__

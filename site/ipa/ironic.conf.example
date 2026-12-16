@@ -1,0 +1,6 @@
+# Merge these keys into the existing [agent] section. Do not overwrite ironic.conf.
+[agent]
+deploy_logs_collect = always
+deploy_logs_local_path = /var/log/ironic/deploy
+# This integration requires local archives (Ironic default).
+deploy_logs_storage_backend = local

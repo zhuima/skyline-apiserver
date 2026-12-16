@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh read-only Redfish events every five minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=5s
+Unit=ironic-bmc-events.service
+
+[Install]
+WantedBy=timers.target

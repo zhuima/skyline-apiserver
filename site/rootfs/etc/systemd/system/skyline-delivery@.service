@@ -1,0 +1,33 @@
+[Unit]
+Description=Read-only Skyline acceptance for approved deployment %i
+After=ironic-events.service
+ConditionPathExists=/etc/skyline-acceptance/%i/approval.json
+
+[Service]
+Type=oneshot
+User=skyline-verify
+SupplementaryGroups=os-web-baremetal
+LoadCredential=identity:/etc/skyline-acceptance/%i/identity
+LoadCredential=known_hosts:/etc/skyline-acceptance/%i/known_hosts
+LoadCredential=approval.json:/etc/skyline-acceptance/%i/approval.json
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/skyline-delivery/verify_delivery.py %i
+TimeoutStartSec=45
+Restart=no
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/skyline-delivery
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline -/etc/ironic-redfish-sync -/etc/skyline-acceptance -/opt -/run/mysqld
+IPAddressDeny=any
+IPAddressAllow=192.0.2.12/32 192.0.2.13/32 192.0.2.14/32
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+MemoryMax=96M
+LimitFSIZE=64K

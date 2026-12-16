@@ -1,0 +1,34 @@
+[Unit]
+Description=Skyline sanitized installation log snapshot from local IPA archives
+After=local-fs.target
+ConditionPathIsDirectory=/var/log/ironic/deploy
+
+[Service]
+Type=oneshot
+User=ironic
+Group=os-web-baremetal
+RuntimeDirectory=skyline-ipa-archive
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+UMask=0027
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/ironic-events/ipa_feed.py --snapshot
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline -/etc/ironic-redfish-sync -/opt -/run/ironic-events -/var/lib/ironic
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+MemoryMax=128M
+TimeoutStartSec=20
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

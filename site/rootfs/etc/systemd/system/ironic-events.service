@@ -1,0 +1,34 @@
+[Unit]
+Description=Sanitized local Ironic operations timeline
+After=systemd-journald.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=ironic-events
+Group=os-web-baremetal
+SupplementaryGroups=systemd-journal adm skyline
+RuntimeDirectory=ironic-events
+RuntimeDirectoryMode=0750
+UMask=0027
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/ironic-events/collector.py
+Restart=always
+RestartSec=4
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/etc/openstack-web-preview -/etc/ironic -/etc/skyline -/etc/ironic-redfish-sync -/opt
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+MemoryMax=128M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

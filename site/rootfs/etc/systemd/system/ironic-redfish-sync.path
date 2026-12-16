@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch approved BMC inventory for changes
+
+[Path]
+PathChanged=/etc/ironic-redfish-sync/targets.json
+Unit=ironic-redfish-sync.service
+
+[Install]
+WantedBy=multi-user.target

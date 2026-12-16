@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -39,6 +40,9 @@ from skyline_apiserver.policy import setup as policies_setup
 from skyline_apiserver.types import constants
 
 PROJECT_NAME = "Skyline API"
+BAREMETAL_ENABLED = os.getenv("SKYLINE_BAREMETAL_ENABLED") == "1"
+if BAREMETAL_ENABLED:
+    from skyline_apiserver import site_boot
 
 
 @asynccontextmanager
@@ -155,6 +159,7 @@ async def validate_token(request: Request, call_next):
 
             # Store profile in request state for backward compatibility
             request.state.profile = profile
+            request.state.skyline_session = bool(cookie_token)
 
             # Check if token needs renewal
             if 0 < profile.exp - time.time() < CONF.default.access_token_renew:
@@ -177,6 +182,9 @@ async def validate_token(request: Request, call_next):
 
     response = await call_next(request)
 
+    if BAREMETAL_ENABLED:
+        site_boot.on_profile(request, response)
+
     # Handle token renewal in response
     if hasattr(request.state, "token_needs_renewal") and request.state.token_needs_renewal:
         response.set_cookie(CONF.default.session_name, request.state.new_token)
@@ -186,3 +194,5 @@ async def validate_token(request: Request, call_next):
 
 
 app.include_router(api_router, prefix=constants.API_PREFIX)
+if BAREMETAL_ENABLED:
+    app.include_router(site_boot.router, prefix=constants.API_PREFIX)

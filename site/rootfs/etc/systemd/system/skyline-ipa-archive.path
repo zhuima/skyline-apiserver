@@ -1,0 +1,9 @@
+[Unit]
+Description=Update the Skyline installation log when an IPA archive arrives
+
+[Path]
+PathChanged=/var/log/ironic/deploy
+Unit=skyline-ipa-archive.service
+
+[Install]
+WantedBy=multi-user.target

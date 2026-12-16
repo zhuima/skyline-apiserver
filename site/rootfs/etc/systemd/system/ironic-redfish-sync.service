@@ -1,0 +1,25 @@
+[Unit]
+Description=Synchronize approved Redfish targets with Bifrost Ironic
+After=network-online.target ironic.service
+Wants=network-online.target
+ConditionPathExists=/etc/ironic-redfish-sync/targets.json
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/local/sbin/ironic-redfish-sync --apply
+TimeoutStartSec=10min
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONNOUSERSITE=1
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=read-only
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+RestrictSUIDSGID=true

@@ -1,0 +1,6 @@
+{
+  "endpoint": "http://127.0.0.1:6385",
+  "username": "REPLACE_AT_DEPLOYMENT",
+  "password": "REPLACE_AT_DEPLOYMENT",
+  "admin_project_id": "REPLACE_AT_DEPLOYMENT"
+}

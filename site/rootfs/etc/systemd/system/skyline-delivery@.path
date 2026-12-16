@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for a per-deployment Skyline acceptance approval for %i
+
+[Path]
+PathChanged=/etc/skyline-acceptance/%i/approval.json
+Unit=skyline-delivery@%i.service
+
+[Install]
+WantedBy=multi-user.target
