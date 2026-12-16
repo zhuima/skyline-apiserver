@@ -22,6 +22,8 @@ def read(path):
 def variables(path):
     defaults = read(BASE / "config/site.example.json")
     values = read(path) if path else defaults
+    # Legacy profiles pinned one chassis. Discovery now reads identity from Ironic.
+    values.pop("node4_hardware_uuid", None)
     if set(defaults) != set(values):
         raise SystemExit("Supply all and only keys from config/site.example.json")
     for key, v in values.items():

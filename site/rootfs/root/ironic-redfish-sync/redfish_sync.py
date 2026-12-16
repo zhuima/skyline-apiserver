@@ -234,6 +234,8 @@ class Ironic:
                 (method == 'POST' and path == '/nodes') or
                 (method == 'PATCH' and re.fullmatch(r'/nodes/[a-f0-9-]{36}', path)
                  and all(item['op'] == 'add' and (item['path'].startswith('/extra/hardware_inventory/')
+                         or (item['path'] == '/extra/hardware_inventory'
+                             and isinstance(item['value'], dict))
                          or item['path'] == '/driver_info/redfish_system_id') for item in body)) or
                 (method == 'PUT' and re.fullmatch(r'/nodes/[a-f0-9-]{36}/states/provision', path)
                  and body == {'target': 'manage'}), 'unsupported Ironic operation')

@@ -1,4 +1,4 @@
-"""Read physical parts from approved NF5468M6 Redfish resources, without host access."""
+"""Read and validate Redfish parts without starting the host or accessing its OS."""
 import json
 import re
 import ssl
@@ -9,9 +9,13 @@ import urllib3
 import redfish_sync as rf
 
 
+class InventoryError(ValueError):
+    """Fixed diagnostic only. Never include a URL, response body or credential."""
+
+
 def check(ok, why):
     if not ok:
-        raise ValueError(why)
+        raise InventoryError(why)
 
 
 def text(value):
@@ -30,15 +34,22 @@ def public(item):
     return (item.get('Oem') or {}).get('Public') or {}
 
 
+class ControllerUnavailable(Exception):
+    """The BMC lists a RAID controller but explicitly reports it unavailable."""
+
+
 class Reader:
     def __init__(self, address):
         self.ip = address
         c = rf.credentials(address)
         pin = c.get('fingerprint_sha256')
-        check(pin, 'expected a certificate fingerprint')
+        ca = c.get('ironic_verify_ca', True)
+        check(pin or ca, 'expected a trusted BMC certificate')
         self.conn = urllib3.HTTPSConnectionPool(
             address, port=443, timeout=urllib3.Timeout(connect=4, read=14),
-            retries=False, assert_fingerprint=pin, cert_reqs=ssl.CERT_NONE)
+            retries=False, assert_fingerprint=pin,
+            cert_reqs=ssl.CERT_NONE if pin else ssl.CERT_REQUIRED,
+            ca_certs=ca if isinstance(ca, str) else None)
         self.headers = urllib3.make_headers(basic_auth=c['username'] + ':' + c['password'])
         self.headers['Accept'] = 'application/json'
         self.cache = {}
@@ -59,10 +70,17 @@ class Reader:
                     if isinstance(obj, dict) and str(obj.get('@odata.id')).rstrip('/') == url.rstrip('/'):
                         self.cache[url] = obj
                         break
+                elif response.status == 500 and re.fullmatch(
+                        r'/redfish/v1/Systems/[^/]+/Storage/[^/]+', url):
+                    # Some firmware advertises a controller even when it cannot read it.
+                    # Only this explicit response permits a chassis-only storage snapshot.
+                    error = json.loads(response.data)
+                    if isinstance(error, dict) and error.get('error') == 'There are no RAID Controller Available':
+                        raise ControllerUnavailable
                 elif response.status not in (429, 500, 502, 503, 504):
-                    raise ValueError('Redfish resource unavailable')
+                    raise InventoryError('Redfish resource unavailable')
                 if attempt:
-                    raise ValueError('invalid or incomplete response')
+                    raise InventoryError('invalid or incomplete response')
                 time.sleep(2)
         return self.cache[url]
 
@@ -77,8 +95,8 @@ def collect(get, path, serial, hw_uuid):
         return [get(item) for item in refs]
 
     sys = get(path)
-    check(sys['SerialNumber'] == serial and sys['UUID'].lower() == hw_uuid
-          and sys['Model'] == 'NF5468M6', 'identity or model mismatch')
+    check(text(sys['SerialNumber']) == serial and sys['UUID'].lower() == hw_uuid,
+          'hardware identity mismatch')
     ch = sys['Links']['Chassis']
     check(len(ch) == 1, 'ambiguous chassis')
     chassis = get(ch[0])
@@ -115,7 +133,13 @@ def collect(get, path, serial, hw_uuid):
         else:
             drives[sn] = row
 
-    for raid in members(sys['Storage']):
+    storage_status = 'complete'
+    try:
+        controllers = members(sys['Storage'])
+    except ControllerUnavailable:
+        controllers = []
+        storage_status = 'controller_unavailable'
+    for raid in controllers:
         refs = raid['Drives']
         check(len(refs) == raid.get('Drives@odata.count', len(refs)), 'incomplete RAID members')
         for ref in refs:
@@ -151,4 +175,5 @@ def collect(get, path, serial, hw_uuid):
                                  link_status=text(p.get('LinkStatus')), source='Redfish'))
     check(drives and ports and len(ports) == len({p['mac_address'] for p in ports}), 'empty or duplicate devices')
     return dict(processors=cpus, memory_modules=dimms, drives=list(drives.values()), volumes=volumes,
-                nics=ports, source='Redfish', collected_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))
+                nics=ports, source='Redfish', storage_status=storage_status,
+                collected_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))

@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for a new approved Skyline inspection, without polling hardware
+Description=Discover eligible Ironic Redfish nodes and refresh due hardware snapshots
 
 [Timer]
 OnActiveSec=1min

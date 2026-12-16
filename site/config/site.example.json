@@ -16,7 +16,6 @@
   "node4_serial": "DEMO00004",
   "node4_hostname": "example-node-04",
   "legacy_api_ip": "203.0.113.2",
-  "node4_hardware_uuid": "11111111-2222-4333-8444-555555555504",
   "node2_ironic_uuid": "10000000-0000-4000-8000-000000000002",
   "node2_ssh_host_fingerprint": "wFnpYQBnq0PbtFzXW7xTdtwEM9T7pwl+ftk+H/2VM0E",
   "node3_ironic_uuid": "10000000-0000-4000-8000-000000000003",
