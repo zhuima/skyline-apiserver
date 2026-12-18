@@ -1,0 +1,12 @@
+[Unit]
+Description=Local SSH connector for an authorized Nova instance %i
+
+[Socket]
+ListenStream=/run/skyline-ssh-targets/%i.sock
+DirectoryMode=0755
+SocketUser=skyline
+SocketMode=0600
+RemoveOnStop=true
+
+[Install]
+WantedBy=sockets.target

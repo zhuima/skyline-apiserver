@@ -1,0 +1,15 @@
+[Unit]
+Description=Tenant-network TCP transport for one Nova instance %i
+ConditionPathExists=/etc/skyline/webssh/%i/connection.env
+
+[Service]
+NetworkNamespacePath=/run/netns/nova-probe
+EnvironmentFile=/etc/skyline/webssh/%i/connection.env
+ExecStart=/lib/systemd/systemd-socket-proxyd --exit-idle-time=60s $DESTINATION
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=

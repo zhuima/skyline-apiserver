@@ -87,6 +87,10 @@ def build(out, profile, console):
             if (
                 src != API
                 and f.name != "ironic-redfish-sync"
+                and not (console and src == console / "site/console"
+                         and f.relative_to(src).as_posix() in {
+                             "novnc/vnc_lite.html", "webssh/index.html"
+                         })
                 and f.suffix
                 not in {
                     ".css",

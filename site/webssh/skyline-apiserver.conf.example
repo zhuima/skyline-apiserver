@@ -1,0 +1,8 @@
+[Service]
+Environment=SKYLINE_WEBSSH_ENABLED=1
+Environment=SKYLINE_WEBSSH_ORIGIN=http://127.0.0.1:15880
+RuntimeDirectory=skyline-webssh
+# Replace SERVER_UUID in the following three lines for each authorized guest.
+LoadCredential=webssh-SERVER_UUID.json:/etc/skyline/webssh/SERVER_UUID/binding.json
+LoadCredential=webssh-key-SERVER_UUID:/etc/skyline/webssh/SERVER_UUID/identity
+LoadCredential=webssh-host-SERVER_UUID:/etc/skyline/webssh/SERVER_UUID/known_hosts

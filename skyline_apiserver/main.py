@@ -25,6 +25,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
+from skyline_apiserver import site_guest
 from skyline_apiserver.api import deps
 from skyline_apiserver.api.v1 import api_router
 from skyline_apiserver.config import CONF, configure
@@ -194,5 +195,10 @@ async def validate_token(request: Request, call_next):
 
 
 app.include_router(api_router, prefix=constants.API_PREFIX)
+app.include_router(site_guest.router, prefix=constants.API_PREFIX)
+if os.getenv("SKYLINE_WEBSSH_ENABLED") == "1":
+    from skyline_apiserver import site_webssh
+
+    app.include_router(site_webssh.router, prefix=constants.API_PREFIX)
 if BAREMETAL_ENABLED:
     app.include_router(site_boot.router, prefix=constants.API_PREFIX)
